@@ -2,7 +2,7 @@
 
 This is my capstone project for the Playwright training. I built an automation framework to test the e-commerce website [automationexercise.com](https://automationexercise.com/).
 
-## What I automated
+## What automated
 
 - User registration, login and logout
 - Searching for products
@@ -56,11 +56,11 @@ npm run report              # open the html report
 - Tests are set to retry 2 times because the site can be flaky sometimes (its a free testing site)
 - Screenshots are captured on test failure and traces are saved on first retry, you can view traces with `npx playwright show-trace`
 
-## What I learned
+## Things covered
 
-- How to structure a framework using Page Object Model
-- How custom fixtures work in Playwright
-- How to handle flaky elements and ads on external sites
-- How to intercept network requests and return fake data
-- How to run accessibility scans with axe-core
-- How visual regression testing works with screenshot comparison
+- structure a framework using Page Object Model
+- custom fixtures work in Playwright
+- handle flaky elements and ads on external sites
+- intercept network requests and return fake data
+- run accessibility scans with axe-core
+- visual regression testing works with screenshot comparison
