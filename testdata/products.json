@@ -1,0 +1,13 @@
+{
+  "searchTerm": "top",
+  "productsToadd": [
+    {
+      "name": "Blue Top",
+      "id": 1
+    },
+    {
+      "name": "Men Tshirt",
+      "id": 2
+    }
+  ]
+}

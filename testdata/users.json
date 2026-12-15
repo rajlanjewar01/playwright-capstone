@@ -1,0 +1,20 @@
+{
+  "registrationUser": {
+    "name": "Test User",
+    "email": "",
+    "password": "Test@1234",
+    "firstName": "Test",
+    "lastName": "User",
+    "company": "TestCorp",
+    "address": "123 Main Street",
+    "city": "New York",
+    "state": "New York",
+    "zipcode": "10001",
+    "country": "United States",
+    "mobileNumber": "9876543210"
+  },
+  "loginUser": {
+    "email": "",
+    "password": "Test@1234"
+  }
+}
