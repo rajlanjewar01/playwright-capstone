@@ -1,24 +1,24 @@
 import { defineConfig, devices } from '@playwright/test';
+import { envConfig } from './config/env.config';
 
 export default defineConfig({
   testDir: './tests',
-  timeout: 60000,
+  timeout: envConfig.testTimeout,
   expect: {
-    timeout: 10000,
+    timeout: envConfig.expectTimeout,
   },
   fullyParallel: false,
-  retries: 2,
-  workers: 1,
+  workers: envConfig.workers,
+  retries: envConfig.retries,
   reporter: [
-    ['html', { outputFolder: 'reports' }],
+    ['html', { outputFolder: envConfig.reportFolder, open: 'never' }],
     ['list'],
   ],
   use: {
-    baseURL: 'https://automationexercise.com',
+    baseURL: envConfig.baseURL,
     screenshot: 'only-on-failure',
     trace: 'on-first-retry',
     video: 'retain-on-failure',
-    headless: true,
   },
   projects: [
     {

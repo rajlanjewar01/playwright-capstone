@@ -6,20 +6,18 @@ import { CartPage } from '../pages/cart.page';
 import { CheckoutPage } from '../pages/checkout.page';
 import { ContactUsPage } from '../pages/contactus.page';
 
-export const test = base.extend<{
+type MyFixtures = {
   homePage: HomePage;
   loginPage: LoginPage;
   productsPage: ProductsPage;
   cartPage: CartPage;
   checkoutPage: CheckoutPage;
   contactUsPage: ContactUsPage;
-}>({
+};
+
+export const test = base.extend<MyFixtures>({
   page: async ({ page }, use) => {
-    await page.route('**/*.doubleclick.net/**', route => route.abort());
-    await page.route('**/*.googlesyndication.com/**', route => route.abort());
-    await page.route('**/*.googleadservices.com/**', route => route.abort());
-    await page.route('**/*.googletagmanager.com/**', route => route.abort());
-    await page.route('**/pagead/**', route => route.abort());
+    await page.route(/doubleclick|googlesyndication|googleadservices|googletagmanager|pagead/, route => route.abort());
     await use(page);
   },
   homePage: async ({ page }, use) => {

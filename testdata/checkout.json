@@ -1,0 +1,10 @@
+{
+  "comment": "Please deliver between 9am and 5pm",
+  "card": {
+    "nameOnCard": "Test User",
+    "cardNumber": "4111111111111111",
+    "cvc": "123",
+    "expiryMonth": "12",
+    "expiryYear": "2030"
+  }
+}

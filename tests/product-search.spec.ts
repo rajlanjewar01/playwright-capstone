@@ -1,21 +1,17 @@
-import { test, expect } from '../fixtures/test-fixtures';
+﻿import { test, expect } from '../fixtures/test-fixtures';
 import productData from '../testdata/products.json';
 
-test.describe('Product Search Tests', () => {
+test.describe('Product Search', () => {
+  for (const searchTerm of productData.searchTerms) {
+    test(`should search products for "${searchTerm}"`, async ({ homePage, productsPage }) => {
+      await homePage.goToHomePage();
+      await homePage.clickProducts();
 
-  test('should search for a product and get results', async ({ homePage, productsPage }) => {
-    await homePage.goToHomePage();
-    await homePage.clickProducts();
+      await productsPage.searchProduct(searchTerm);
 
-    await productsPage.searchProduct(productData.searchTerm);
-
-    const resultsCount = await productsPage.getSearchResultsCount();
-    expect(resultsCount).toBeGreaterThan(0);
-
-    const productNames = await productsPage.getSearchResultNames();
-    const hasMatch = productNames.some(
-      name => name.toLowerCase().includes(productData.searchTerm.toLowerCase())
-    );
-    expect(hasMatch).toBeTruthy();
-  });
+      await expect(productsPage.productNames).not.toHaveCount(0);
+      const matchingProducts = productsPage.productNames.filter({ hasText: new RegExp(searchTerm, 'i') });
+      await expect(matchingProducts).not.toHaveCount(0);
+    });
+  }
 });

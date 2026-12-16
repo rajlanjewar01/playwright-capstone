@@ -1,35 +1,26 @@
-import { Page } from '@playwright/test';
+import { Page, Locator } from '@playwright/test';
 
 export class CartPage {
-  page: Page;
+  readonly page: Page;
+  readonly cartRows: Locator;
+  readonly emptyCartMessage: Locator;
+  readonly proceedToCheckoutButton: Locator;
 
   constructor(page: Page) {
     this.page = page;
+    this.cartRows = page.locator('#cart_info_table tbody tr');
+    this.emptyCartMessage = page.locator('#empty_cart');
+    this.proceedToCheckoutButton = page.getByText('Proceed To Checkout');
   }
 
-  async getCartItemCount() {
-    await this.page.waitForSelector('#cart_info_table', { timeout: 5000 }).catch(() => {});
-    return await this.page.locator('#cart_info_table tbody tr').count();
-  }
-
-  async removeItem(index: number) {
-    await this.page.locator('.cart_delete').nth(index).click();
-    await this.page.waitForTimeout(2000);
+  async removeProduct(productName: string) {
+    const row = this.cartRows.filter({ hasText: productName });
+    await row.locator('.cart_quantity_delete').click();
+    await row.waitFor({ state: 'detached' });
   }
 
   async clickProceedToCheckout() {
-    await this.page.locator('.check_out').click();
-    try {
-      await this.page.waitForURL('**/checkout', { timeout: 5000 });
-    } catch (e) {
-      await this.page.goto('/checkout');
-    }
-  }
-
-  async isCartEmpty() {
-    const pageContent = await this.page.content();
-    if (pageContent.includes('Cart is empty')) return true;
-    const rows = await this.page.locator('#cart_info_table tbody tr').count();
-    return rows === 0;
+    await this.proceedToCheckoutButton.click();
+    await this.page.waitForURL('**/checkout');
   }
 }

@@ -1,27 +1,33 @@
-import { Page } from '@playwright/test';
+import { Page, Locator } from '@playwright/test';
 
 export class ContactUsPage {
-  page: Page;
+  readonly page: Page;
+  readonly nameInput: Locator;
+  readonly emailInput: Locator;
+  readonly subjectInput: Locator;
+  readonly messageInput: Locator;
+  readonly submitButton: Locator;
+  readonly successMessage: Locator;
 
   constructor(page: Page) {
     this.page = page;
+    this.nameInput = page.locator('[data-qa="name"]');
+    this.emailInput = page.locator('[data-qa="email"]');
+    this.subjectInput = page.locator('[data-qa="subject"]');
+    this.messageInput = page.locator('[data-qa="message"]');
+    this.submitButton = page.locator('[data-qa="submit-button"]');
+    this.successMessage = page.locator('#contact-page .status.alert-success');
   }
 
   async fillContactForm(name: string, email: string, subject: string, message: string) {
-    await this.page.getByPlaceholder('Name').fill(name);
-    await this.page.getByPlaceholder('Email', { exact: true }).fill(email);
-    await this.page.getByPlaceholder('Subject').fill(subject);
-    await this.page.getByPlaceholder('Your Message Here').fill(message);
+    await this.nameInput.fill(name);
+    await this.emailInput.fill(email);
+    await this.subjectInput.fill(subject);
+    await this.messageInput.fill(message);
   }
 
   async submitForm() {
-    this.page.once('dialog', async (dialog) => {
-      await dialog.accept();
-    });
-    await this.page.getByRole('button', { name: 'Submit' }).click();
-  }
-
-  async getPageText() {
-    return await this.page.locator('#contact-page').textContent() || '';
+    this.page.once('dialog', dialog => dialog.accept());
+    await this.submitButton.click();
   }
 }

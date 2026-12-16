@@ -1,46 +1,50 @@
-import { Page } from '@playwright/test';
+import { Page, Locator } from '@playwright/test';
 
 export class ProductsPage {
-  page: Page;
+  readonly page: Page;
+  readonly searchInput: Locator;
+  readonly searchButton: Locator;
+  readonly searchedProductsTitle: Locator;
+  readonly productNames: Locator;
+  readonly cartModal: Locator;
+  readonly continueShoppingButton: Locator;
+  readonly viewCartLink: Locator;
 
   constructor(page: Page) {
     this.page = page;
+    this.searchInput = page.locator('#search_product');
+    this.searchButton = page.locator('#submit_search');
+    this.searchedProductsTitle = page.getByRole('heading', { name: 'Searched Products' });
+    this.productNames = page.locator('.features_items .productinfo p');
+    this.cartModal = page.locator('#cartModal');
+    this.continueShoppingButton = page.getByRole('button', { name: 'Continue Shopping' });
+    this.viewCartLink = this.cartModal.getByRole('link', { name: 'View Cart' });
+  }
+
+  async goToProductsPage() {
+    await this.page.goto('/products');
   }
 
   async searchProduct(productName: string) {
-    await this.page.fill('#search_product', productName);
-    await this.page.click('#submit_search');
+    await this.searchInput.fill(productName);
+    await this.searchButton.click();
+    await this.searchedProductsTitle.waitFor();
   }
 
-  async getSearchResultsCount() {
-    await this.page.waitForSelector('.productinfo', { timeout: 10000 }).catch(() => {});
-    return await this.page.locator('.productinfo').count();
-  }
-
-  async getSearchResultNames() {
-    const names: string[] = [];
-    const products = this.page.locator('.productinfo p');
-    const count = await products.count();
-    for (let i = 0; i < count; i++) {
-      const text = await products.nth(i).textContent();
-      if (text) names.push(text.trim());
-    }
-    return names;
-  }
-
-  async addProductToCart(index: number) {
-    await this.page.waitForLoadState('domcontentloaded');
-    const product = this.page.locator('.product-image-wrapper').nth(index);
+  async addProductToCart(productName: string) {
+    const product = this.page.locator('.product-image-wrapper').filter({ hasText: productName }).first();
     await product.hover();
-    await product.locator('.add-to-cart').first().click();
-    await this.page.waitForSelector('.modal-dialog', { state: 'visible' });
+    await product.locator('.product-overlay .add-to-cart').click();
+    await this.cartModal.waitFor();
   }
 
   async clickContinueShopping() {
-    await this.page.click('button.close-modal');
+    await this.continueShoppingButton.click();
+    await this.cartModal.waitFor({ state: 'hidden' });
   }
 
   async clickViewCart() {
-    await this.page.locator('p a[href="/view_cart"]').click();
+    await this.viewCartLink.click();
+    await this.page.waitForURL('**/view_cart');
   }
 }

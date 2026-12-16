@@ -1,0 +1,7 @@
+{
+  "responseCode": 200,
+  "products": [
+    { "id": 1, "name": "Mock Product One", "price": "Rs. 500", "brand": "MockBrand" },
+    { "id": 2, "name": "Mock Product Two", "price": "Rs. 1000", "brand": "MockBrand" }
+  ]
+}

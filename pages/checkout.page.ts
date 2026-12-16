@@ -1,37 +1,34 @@
-import { Page } from '@playwright/test';
+import { Page, Locator } from '@playwright/test';
 
 export class CheckoutPage {
-  page: Page;
+  readonly page: Page;
+  readonly deliveryAddress: Locator;
+  readonly commentBox: Locator;
+  readonly placeOrderButton: Locator;
+  readonly orderPlacedTitle: Locator;
+  readonly orderConfirmedMessage: Locator;
 
   constructor(page: Page) {
     this.page = page;
+    this.deliveryAddress = page.locator('#address_delivery');
+    this.commentBox = page.locator('textarea[name="message"]');
+    this.placeOrderButton = page.getByRole('link', { name: 'Place Order' });
+    this.orderPlacedTitle = page.locator('[data-qa="order-placed"]');
+    this.orderConfirmedMessage = page.getByText('Congratulations! Your order has been confirmed!');
   }
 
-  async getDeliveryAddressText() {
-    return await this.page.locator('#address_delivery').textContent() || '';
+  async placeOrder(comment: string) {
+    await this.commentBox.fill(comment);
+    await this.placeOrderButton.click();
+    await this.page.waitForURL('**/payment');
   }
 
-  async addComment(comment: string) {
-    await this.page.fill('textarea[name="message"]', comment);
-  }
-
-  async clickPlaceOrder() {
-    await this.page.click('a.check_out');
-  }
-
-  async fillPaymentDetails(
-    nameOnCard: string, cardNumber: string, cvc: string,
-    expiryMonth: string, expiryYear: string
-  ) {
-    await this.page.fill('input[name="name_on_card"]', nameOnCard);
-    await this.page.fill('input[name="card_number"]', cardNumber);
-    await this.page.fill('input[data-qa="cvc"]', cvc);
-    await this.page.fill('input[data-qa="expiry-month"]', expiryMonth);
-    await this.page.fill('input[data-qa="expiry-year"]', expiryYear);
-    await this.page.click('#submit');
-  }
-
-  async getOrderConfirmationText() {
-    return await this.page.locator('h2[data-qa="order-placed"]').textContent() || '';
+  async fillPaymentDetails(nameOnCard: string, cardNumber: string, cvc: string, month: string, year: string) {
+    await this.page.locator('[data-qa="name-on-card"]').fill(nameOnCard);
+    await this.page.locator('[data-qa="card-number"]').fill(cardNumber);
+    await this.page.locator('[data-qa="cvc"]').fill(cvc);
+    await this.page.locator('[data-qa="expiry-month"]').fill(month);
+    await this.page.locator('[data-qa="expiry-year"]').fill(year);
+    await this.page.locator('[data-qa="pay-button"]').click();
   }
 }

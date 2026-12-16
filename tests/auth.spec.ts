@@ -1,63 +1,36 @@
-import { test, expect } from '../fixtures/test-fixtures';
+﻿import { test, expect } from '../fixtures/test-fixtures';
 import { generateRandomEmail } from '../utils/helpers';
 import userData from '../testdata/users.json';
 
-test.describe('User Authentication Tests', () => {
-
-  test('should register a new user successfully', async ({ homePage, loginPage }) => {
+test.describe('User Registration, Login and Logout', () => {
+  test('should register a new user, logout and login again', async ({ page, homePage, loginPage }) => {
+    const user = userData.newUser;
     const email = generateRandomEmail();
 
-    await homePage.goToHomePage();
-    await homePage.clickLogin();
-    await loginPage.startSignup(userData.registrationUser.name, email);
+    await test.step('Register a new user', async () => {
+      await homePage.goToHomePage();
+      await homePage.clickLogin();
+      await loginPage.startSignup(user.name, email);
+      await loginPage.fillAccountDetails(user);
+      await expect(loginPage.accountCreatedTitle).toHaveText('Account Created!');
+      await loginPage.continueButton.click();
+      await expect(homePage.loggedInText).toContainText(user.name);
+    });
 
-    await loginPage.fillRegistrationDetails(
-      userData.registrationUser.password,
-      userData.registrationUser.firstName,
-      userData.registrationUser.lastName,
-      userData.registrationUser.company,
-      userData.registrationUser.address,
-      userData.registrationUser.country,
-      userData.registrationUser.state,
-      userData.registrationUser.city,
-      userData.registrationUser.zipcode,
-      userData.registrationUser.mobileNumber,
-    );
+    await test.step('Logout', async () => {
+      await homePage.clickLogout();
+      await expect(page).toHaveURL(/login/);
+      await expect(homePage.loggedInText).toBeHidden();
+    });
 
-    const message = await loginPage.getAccountCreatedText();
-    expect(message).toContain('Account Created');
+    await test.step('Login with the new user', async () => {
+      await loginPage.login(email, user.password);
+      await expect(homePage.loggedInText).toContainText(user.name);
+    });
 
-    await loginPage.clickContinueAfterSignup();
-    expect(await homePage.isLoggedIn()).toBeTruthy();
-  });
-
-  test('should login and logout successfully', async ({ homePage, loginPage, page }) => {
-    const email = generateRandomEmail();
-
-    await homePage.goToHomePage();
-    await homePage.clickLogin();
-    await loginPage.startSignup('Login Test User', email);
-    await loginPage.fillRegistrationDetails(
-      userData.registrationUser.password,
-      userData.registrationUser.firstName,
-      userData.registrationUser.lastName,
-      userData.registrationUser.company,
-      userData.registrationUser.address,
-      userData.registrationUser.country,
-      userData.registrationUser.state,
-      userData.registrationUser.city,
-      userData.registrationUser.zipcode,
-      userData.registrationUser.mobileNumber,
-    );
-    await loginPage.clickContinueAfterSignup();
-
-    await homePage.clickLogout();
-    await expect(page).toHaveURL(/login|logout/);
-
-    await loginPage.login(email, userData.registrationUser.password);
-    expect(await homePage.isLoggedIn()).toBeTruthy();
-
-    await homePage.clickLogout();
-    await expect(page).toHaveURL(/login|logout/);
+    await test.step('Logout again', async () => {
+      await homePage.clickLogout();
+      await expect(homePage.loginLink).toBeVisible();
+    });
   });
 });

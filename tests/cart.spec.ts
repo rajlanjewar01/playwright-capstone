@@ -1,31 +1,30 @@
-import { test, expect } from '../fixtures/test-fixtures';
+﻿import { test, expect } from '../fixtures/test-fixtures';
+import productData from '../testdata/products.json';
 
-test.describe('Cart Tests', () => {
+test.describe('Cart', () => {
+  test('should add products to cart and remove them', async ({ productsPage, cartPage }) => {
+    const [firstProduct, secondProduct] = productData.cartProducts;
 
-  test('should add products to cart and verify', async ({ homePage, productsPage, cartPage }) => {
-    await homePage.goToHomePage();
-    await homePage.clickProducts();
+    await test.step('Add two products to the cart', async () => {
+      await productsPage.goToProductsPage();
+      await productsPage.addProductToCart(firstProduct);
+      await productsPage.clickContinueShopping();
+      await productsPage.addProductToCart(secondProduct);
+      await productsPage.clickViewCart();
 
-    await productsPage.addProductToCart(0);
-    await productsPage.clickContinueShopping();
-    await productsPage.addProductToCart(1);
-    await productsPage.clickViewCart();
+      await expect(cartPage.cartRows).toHaveCount(2);
+      await expect(cartPage.cartRows.filter({ hasText: firstProduct })).toBeVisible();
+      await expect(cartPage.cartRows.filter({ hasText: secondProduct })).toBeVisible();
+    });
 
-    const itemCount = await cartPage.getCartItemCount();
-    expect(itemCount).toBe(2);
-  });
+    await test.step('Remove one product', async () => {
+      await cartPage.removeProduct(firstProduct);
+      await expect(cartPage.cartRows).toHaveCount(1);
+    });
 
-  test('should remove a product from cart', async ({ homePage, productsPage, cartPage }) => {
-    await homePage.goToHomePage();
-    await homePage.clickProducts();
-
-    await productsPage.addProductToCart(0);
-    await productsPage.clickViewCart();
-
-    expect(await cartPage.getCartItemCount()).toBe(1);
-
-    await cartPage.removeItem(0);
-
-    expect(await cartPage.isCartEmpty()).toBeTruthy();
+    await test.step('Remove the last product', async () => {
+      await cartPage.removeProduct(secondProduct);
+      await expect(cartPage.emptyCartMessage).toBeVisible();
+    });
   });
 });

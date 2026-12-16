@@ -1,46 +1,45 @@
-import { Page } from '@playwright/test';
+import { Page, Locator } from '@playwright/test';
 
 export class HomePage {
-  page: Page;
+  readonly page: Page;
+  readonly productsLink: Locator;
+  readonly loginLink: Locator;
+  readonly logoutLink: Locator;
+  readonly contactUsLink: Locator;
+  readonly loggedInText: Locator;
+  readonly slider: Locator;
 
   constructor(page: Page) {
     this.page = page;
+    this.productsLink = page.locator('#header a[href="/products"]');
+    this.loginLink = page.locator('#header a[href="/login"]');
+    this.logoutLink = page.locator('#header a[href="/logout"]');
+    this.contactUsLink = page.locator('#header a[href="/contact_us"]');
+    this.loggedInText = page.locator('#header').getByText('Logged in as');
+    this.slider = page.locator('#slider');
   }
 
   async goToHomePage() {
     await this.page.goto('/');
-    try {
-      await this.page.locator('button.fc-cta-consent').click({ timeout: 3000 });
-    } catch (e) {
-    }
   }
 
   async clickProducts() {
-    await this.page.click('a[href="/products"]');
-    try {
-      await this.page.waitForURL('**/products', { timeout: 10000 });
-    } catch (e) {
-      await this.page.goto('/products');
-    }
-  }
-
-  async clickCart() {
-    await this.page.click('a[href="/view_cart"]');
+    await this.productsLink.click();
+    await this.page.waitForURL('**/products');
   }
 
   async clickLogin() {
-    await this.page.click('a[href="/login"]');
+    await this.loginLink.click();
+    await this.page.waitForURL('**/login');
   }
 
   async clickLogout() {
-    await this.page.click('a[href="/logout"]');
+    await this.logoutLink.click();
+    await this.page.waitForURL('**/login');
   }
 
   async clickContactUs() {
-    await this.page.click('a[href="/contact_us"]');
-  }
-
-  async isLoggedIn() {
-    return await this.page.locator('a[href="/logout"]').isVisible();
+    await this.contactUsLink.click();
+    await this.page.waitForURL('**/contact_us');
   }
 }

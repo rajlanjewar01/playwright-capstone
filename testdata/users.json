@@ -1,7 +1,6 @@
 {
-  "registrationUser": {
+  "newUser": {
     "name": "Test User",
-    "email": "",
     "password": "Test@1234",
     "firstName": "Test",
     "lastName": "User",
@@ -12,9 +11,5 @@
     "zipcode": "10001",
     "country": "United States",
     "mobileNumber": "9876543210"
-  },
-  "loginUser": {
-    "email": "",
-    "password": "Test@1234"
   }
 }

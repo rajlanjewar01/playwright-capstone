@@ -1,47 +1,41 @@
-import { test, expect } from '../fixtures/test-fixtures';
+﻿import { test, expect } from '../fixtures/test-fixtures';
 import { generateRandomEmail } from '../utils/helpers';
 import userData from '../testdata/users.json';
+import productData from '../testdata/products.json';
+import checkoutData from '../testdata/checkout.json';
 
-test.describe('Checkout and Order Placement Tests', () => {
+test.describe('Checkout and Order Placement', () => {
+  test('should checkout and place an order', async ({ loginPage, productsPage, cartPage, checkoutPage }) => {
+    const user = userData.newUser;
+    const card = checkoutData.card;
 
-  test('should complete full checkout flow and place order', async ({
-    homePage, loginPage, productsPage, cartPage, checkoutPage
-  }) => {
-    const email = generateRandomEmail();
-    await homePage.goToHomePage();
-    await homePage.clickLogin();
-    await loginPage.startSignup('Checkout User', email);
-    await loginPage.fillRegistrationDetails(
-      userData.registrationUser.password,
-      userData.registrationUser.firstName,
-      userData.registrationUser.lastName,
-      userData.registrationUser.company,
-      userData.registrationUser.address,
-      userData.registrationUser.country,
-      userData.registrationUser.state,
-      userData.registrationUser.city,
-      userData.registrationUser.zipcode,
-      userData.registrationUser.mobileNumber,
-    );
-    await loginPage.clickContinueAfterSignup();
+    await test.step('Register and login a new user', async () => {
+      await loginPage.registerNewUser(user, generateRandomEmail());
+    });
 
-    await homePage.clickProducts();
-    await productsPage.addProductToCart(0);
-    await productsPage.clickContinueShopping();
-    await productsPage.addProductToCart(1);
-    await productsPage.clickViewCart();
+    await test.step('Add products to the cart', async () => {
+      await productsPage.goToProductsPage();
+      await productsPage.addProductToCart(productData.cartProducts[0]);
+      await productsPage.clickContinueShopping();
+      await productsPage.addProductToCart(productData.cartProducts[1]);
+      await productsPage.clickViewCart();
+    });
 
-    await cartPage.clickProceedToCheckout();
+    await test.step('Verify the delivery address on checkout', async () => {
+      await cartPage.clickProceedToCheckout();
+      await expect(checkoutPage.deliveryAddress).toContainText(user.firstName);
+      await expect(checkoutPage.deliveryAddress).toContainText(user.address);
+      await expect(checkoutPage.deliveryAddress).toContainText(user.city);
+    });
 
-    const addressText = await checkoutPage.getDeliveryAddressText();
-    expect(addressText).toContain(userData.registrationUser.firstName);
+    await test.step('Place the order and pay', async () => {
+      await checkoutPage.placeOrder(checkoutData.comment);
+      await checkoutPage.fillPaymentDetails(card.nameOnCard, card.cardNumber, card.cvc, card.expiryMonth, card.expiryYear);
+    });
 
-    await checkoutPage.addComment('Please deliver between 9am and 5pm');
-    await checkoutPage.clickPlaceOrder();
-
-    await checkoutPage.fillPaymentDetails('Test User', '4111111111111111', '123', '12', '2026');
-
-    const confirmText = await checkoutPage.getOrderConfirmationText();
-    expect(confirmText).toContain('Order Placed');
+    await test.step('Validate the order is placed', async () => {
+      await expect(checkoutPage.orderPlacedTitle).toHaveText('Order Placed!');
+      await expect(checkoutPage.orderConfirmedMessage).toBeVisible();
+    });
   });
 });

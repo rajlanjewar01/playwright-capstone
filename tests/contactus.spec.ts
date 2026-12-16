@@ -1,24 +1,23 @@
-import { test, expect } from '../fixtures/test-fixtures';
+﻿import { test, expect } from '../fixtures/test-fixtures';
+import contactData from '../testdata/contact.json';
 
-test.describe('Contact Us Form Tests', () => {
-
-  test('should submit contact us form successfully', async ({ homePage, contactUsPage, page }) => {
+test.describe('Contact Us Form', () => {
+  test('should validate and submit the contact us form', async ({ homePage, contactUsPage }) => {
     await homePage.goToHomePage();
     await homePage.clickContactUs();
-    await page.waitForLoadState('domcontentloaded');
 
-    await contactUsPage.fillContactForm(
-      'Test User',
-      'testuser@test.com',
-      'Test Subject',
-      'This is a test message for the contact form.'
-    );
+    await test.step('Form is not submitted when email is invalid', async () => {
+      await contactUsPage.fillContactForm(contactData.name, 'invalid-email', contactData.subject, contactData.message);
+      await contactUsPage.submitButton.click();
+      const isEmailValid = await contactUsPage.emailInput.evaluate((input: HTMLInputElement) => input.checkValidity());
+      expect(isEmailValid).toBe(false);
+      await expect(contactUsPage.successMessage).toBeHidden();
+    });
 
-    await contactUsPage.submitForm();
-    await page.waitForLoadState('load');
-    await page.waitForTimeout(1000);
-
-    const pageText = await contactUsPage.getPageText();
-    expect(pageText).toContain('Success');
+    await test.step('Form is submitted with valid data', async () => {
+      await contactUsPage.fillContactForm(contactData.name, contactData.email, contactData.subject, contactData.message);
+      await contactUsPage.submitForm();
+      await expect(contactUsPage.successMessage).toHaveText('Success! Your details have been submitted successfully.');
+    });
   });
 });

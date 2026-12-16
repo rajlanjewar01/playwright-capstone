@@ -1,23 +1,20 @@
-import { test, expect } from '../fixtures/test-fixtures';
+﻿import { test, expect } from '../fixtures/test-fixtures';
 import AxeBuilder from '@axe-core/playwright';
 
-test.describe('Accessibility Tests', () => {
+const knownIssues = ['button-name', 'color-contrast', 'link-name'];
 
-  test('should not have critical accessibility violations on homepage', async ({ homePage, page }) => {
+test.describe('Accessibility', () => {
+  test('homepage should not have new critical accessibility issues', async ({ page, homePage }, testInfo) => {
     await homePage.goToHomePage();
 
-    const results = await new AxeBuilder({ page }).analyze();
+    const results = await new AxeBuilder({ page }).disableRules(knownIssues).analyze();
 
-    const criticalViolations = results.violations.filter(
-      v => v.impact === 'critical' || v.impact === 'serious'
-    );
-    if (criticalViolations.length > 0) {
-      console.log('Accessibility violations found:');
-      for (const v of criticalViolations) {
-        console.log(`- ${v.id}: ${v.description} (${v.impact})`);
-      }
-    }
+    await testInfo.attach('accessibility-results', {
+      body: JSON.stringify(results.violations, null, 2),
+      contentType: 'application/json',
+    });
 
-    expect(results.violations).toBeDefined();
+    const criticalIssues = results.violations.filter(v => v.impact === 'critical' || v.impact === 'serious');
+    expect(criticalIssues).toEqual([]);
   });
 });

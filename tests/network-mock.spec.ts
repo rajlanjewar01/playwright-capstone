@@ -1,40 +1,29 @@
-import { test, expect } from '../fixtures/test-fixtures';
+﻿import { test, expect } from '../fixtures/test-fixtures';
+import mockProducts from '../testdata/mock-products.json';
 
-test.describe('Network Interception and Mocking Tests', () => {
+test.describe('Network Interception and Mocking', () => {
+  test('should mock the products API and block images', async ({ page, productsPage }) => {
+    await test.step('Mock the products list API', async () => {
+      await page.route('**/api/productsList', route => route.fulfill({ json: mockProducts }));
 
-  test('should intercept product list API and mock the response', async ({ page }) => {
-    await page.route('**/api/productsList', (route) => {
-      route.fulfill({
-        status: 200,
-        contentType: 'application/json',
-        body: JSON.stringify({
-          responseCode: 200,
-          products: [
-            { id: 1, name: 'Mock Product One', price: 'Rs. 500', brand: 'MockBrand' },
-            { id: 2, name: 'Mock Product Two', price: 'Rs. 1000', brand: 'MockBrand' },
-          ],
-        }),
-      });
+      const response = await page.goto('/api/productsList');
+      const body = await response?.json();
+
+      expect(body.products).toHaveLength(2);
+      expect(body.products[0].name).toBe('Mock Product One');
     });
 
-    await page.goto('/api/productsList');
+    await test.step('Block images and check the products page still loads', async () => {
+      let blockedImages = 0;
+      await page.route(/\.(png|jpg|jpeg|webp)/, route => {
+        blockedImages++;
+        return route.abort();
+      });
 
-    const bodyText = await page.locator('body').textContent();
-    expect(bodyText).toContain('Mock Product One');
-    expect(bodyText).toContain('Mock Product Two');
-  });
+      await productsPage.goToProductsPage();
 
-  test('should capture network requests on homepage', async ({ homePage, page }) => {
-    const capturedRequests: string[] = [];
-    page.on('request', (request) => capturedRequests.push(request.url()));
-
-    await homePage.goToHomePage();
-
-    expect(capturedRequests.length).toBeGreaterThan(0);
-
-    const hasBaseUrl = capturedRequests.some(url => url.includes('automationexercise.com'));
-    expect(hasBaseUrl).toBeTruthy();
-
-    console.log(`Total requests captured: ${capturedRequests.length}`);
+      await expect(productsPage.productNames).not.toHaveCount(0);
+      expect(blockedImages).toBeGreaterThan(0);
+    });
   });
 });
