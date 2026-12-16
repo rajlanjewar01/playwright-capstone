@@ -125,17 +125,6 @@ npx playwright show-trace test-results/<test-folder>/trace.zip
 
 - To debug a single test step by step: `npx playwright test tests/cart.spec.ts --debug`
 
-## AI assisted testing
-
-I used an AI coding assistant (Claude Code) to review and refactor my first version of the framework. I checked and ran every change. Things that were improved:
-
-- My `isLoggedIn()` used `isVisible()`, which doesn't wait, so the login test failed randomly. Replaced with web-first `expect()` assertions.
-- My accessibility test only checked `toBeDefined()`, so it could never fail. Now it fails on new critical/serious issues.
-- Removed `waitForTimeout()` and `try/catch` blocks that hid real failures.
-- Found that Contact Us passed only by luck because the form was submitted before the page finished loading. Fixed with `waitForURL()`.
-- Moved all test data to json files and added `config/` for environment settings.
-- Some suggestions were not used: running tests in parallel caused "heavy load" errors on the site, so I kept 1 worker.
-
 ### Playwright MCP
 
 The project includes the [Playwright MCP server](https://github.com/microsoft/playwright-mcp) (`@playwright/mcp`). It lets an AI assistant open a real browser, look at the page and click through it, so it can suggest locators and test steps based on the live site instead of guessing.
