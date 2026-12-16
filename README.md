@@ -34,6 +34,8 @@ utils/           -> helper functions and types (random email, UserDetails)
 testdata/        -> test data in json files
 reports/         -> html execution report
 playwright.config.ts -> playwright config, reads values from config/
+.vscode/mcp.json -> Playwright MCP server for GitHub Copilot (VS Code)
+.mcp.json        -> Playwright MCP server for Claude Code
 ```
 
 ## Framework design
@@ -133,6 +135,31 @@ I used an AI coding assistant (Claude Code) to review and refactor my first vers
 - Found that Contact Us passed only by luck because the form was submitted before the page finished loading. Fixed with `waitForURL()`.
 - Moved all test data to json files and added `config/` for environment settings.
 - Some suggestions were not used: running tests in parallel caused "heavy load" errors on the site, so I kept 1 worker.
+
+### Playwright MCP
+
+The project includes the [Playwright MCP server](https://github.com/microsoft/playwright-mcp) (`@playwright/mcp`). It lets an AI assistant open a real browser, look at the page and click through it, so it can suggest locators and test steps based on the live site instead of guessing.
+
+The server is already configured, so there's nothing to install by hand:
+
+| Tool | Config file | How to start |
+|------|-------------|--------------|
+| GitHub Copilot (VS Code) | `.vscode/mcp.json` | Open `.vscode/mcp.json` and click **Start**, then use Copilot Chat in **Agent** mode |
+| Claude Code | `.mcp.json` | Run `claude` in the project folder and approve the `playwright` server when asked |
+
+`.mcp.json` uses `cmd /c npx` because Claude Code needs that to run `npx` on Windows. On macOS/Linux, change it to `"command": "npx"` with `"args": ["-y", "@playwright/mcp@0.0.87"]`.
+
+**How to create a test with MCP**
+
+1. Ask the assistant to explore the page, for example:
+   > Use the Playwright MCP to open https://automationexercise.com, scroll to the footer and subscribe with an email address. Tell me which locators you used.
+2. Ask it to turn the steps into a test that follows this framework:
+   > Write a test for this in tests/subscription.spec.ts. Use the page objects from pages/ and the fixtures from fixtures/test-fixtures.ts, keep test data in testdata/, and use web-first expect() assertions.
+3. Review the generated code before keeping it:
+   - prefer `data-qa`, role or text locators over long CSS paths or `nth()` positions
+   - no `waitForTimeout()`; use `expect(locator)` or `waitForURL()` instead
+   - move hard-coded data to `testdata/` and new locators to a page object
+   - run it on both browsers with `npm test` before committing
 
 ## Things covered
 
